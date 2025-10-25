@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Typing Speed Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background:white;
+      color:black;
+    }
+    .container {
+      margin: 40px auto;
+      width: 60%;
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgb(114, 104, 171);
+    }
+    sentence {
+      margin: 20px;
+      font-size: 18px;
+      padding: 10px;
+      background:rgb(114, 104, 171);
+      border-radius: 6px;
+      color: white;
+    }
+    textarea {
+      width: 90%;
+      height: 100px;
+      font-size: 16px;
+      margin-top: 10px;
+      border-radius: 6px;
+      border: 1px solid rgb(114, 104, 171);
+      padding: 10px;
+      resize: none;
+    }
+    .buttons button {
+      margin: 10px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background-color:rgb(114, 104, 171);
+      color: white;
+    }
+    .buttons button:hover {
+      background-color:rgb(95, 86, 140);
+      color: white;
+    }
+    .results p {
+      margin: 5px;
+      font-size: 16px;
+    }
+    timer {
+      font-size: 18px;
+      color:rgb(114, 104, 171);
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Speed Typing Test</h1>
+    <div id="timer">Time: 0.00s</div>
+    <div id="sentence"></div>
+    <textarea id="input" placeholder="Start typing here..." disabled></textarea>
+    <div class="buttons">
+      <button id="startBtn">Start</button>
+      <button id="restartBtn">Restart</button>
+    </div>
+    <div class="results">
+      <p id="charCount"></p>
+      <p id="timeTaken"></p>
+      <p id="accuracy"></p>
+      <p id="errors"></p>
+    </div>
+  </div>
+
+  <script>
+    const sentences = [
+      "Practice makes perfect in coding and typing.",
+      "JavaScript adds life to every web page.",
+      "Coding every day improves logical thinking.",
+      "Web development is a mix of logic and creativity.",
+      "Learning HTML CSS and JS builds a great foundation."
+    ];
+
+    let currentSentence = "";
+    let startTime, timerInterval, isRunning = false;
+    let errorCount = 0;
+
+    const sentenceEl = document.getElementById("sentence");
+    const inputEl = document.getElementById("input");
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const charCountEl = document.getElementById("charCount");
+    const timeTakenEl = document.getElementById("timeTaken");
+    const accuracyEl = document.getElementById("accuracy");
+    const errorsEl = document.getElementById("errors");
+    const timerEl = document.getElementById("timer");
+
+    function startTest() {
+      currentSentence = sentences[Math.floor(Math.random() * sentences.length)];
+      sentenceEl.textContent = currentSentence;
+      inputEl.value = "";
+      inputEl.disabled = false;
+      inputEl.focus();
+      errorCount = 0;
+      isRunning = true;
+      charCountEl.textContent = "Character Count (with spaces): " + currentSentence.length;
+      timeTakenEl.textContent = "";
+      accuracyEl.textContent = "";
+      errorsEl.textContent = "";
+      startTime = new Date();
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(updateTimer, 100);
+    }
+
+    function stopTest() {
+      if (!isRunning) return;
+      clearInterval(timerInterval);
+      isRunning = false;
+      const endTime = new Date();
+      const timeTaken = ((endTime - startTime) / 1000).toFixed(2);
+
+      const userInput = inputEl.value;
+      let correctChars = 0;
+      errorCount = 0; 
+
+      for (let i = 0; i < userInput.length; i++) {
+        if (userInput[i] === currentSentence[i]) correctChars++;
+        else errorCount++;
+      }
+
+      const accuracy = Math.round((correctChars / currentSentence.length) * 100);
+
+      timeTakenEl.textContent = "Time Taken: " + timeTaken + "s";
+      accuracyEl.textContent = "Accuracy: " + accuracy + "%";
+      errorsEl.textContent = "Errors: " + errorCount;
+      inputEl.disabled = true;
+    }
+
+    function updateTimer() {
+      const currentTime = new Date();
+      const elapsed = ((currentTime - startTime) / 1000).toFixed(2);
+      timerEl.textContent = "Time: " + elapsed + "s";
+    }
+
+    inputEl.addEventListener("input", () => {
+      if (inputEl.value.length >= currentSentence.length) {
+        stopTest();
+      }
+    });
+
+    startBtn.addEventListener("click", startTest);
+
+    restartBtn.addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerEl.textContent = "Time: ";
+      sentenceEl.textContent = "";
+      inputEl.value = "";
+      inputEl.disabled = true;
+      charCountEl.textContent = "";
+      timeTakenEl.textContent = "";
+      accuracyEl.textContent = "";
+      errorsEl.textContent = "";
+      startTest();
+    });
+  </script>
+</body>
+</html>
